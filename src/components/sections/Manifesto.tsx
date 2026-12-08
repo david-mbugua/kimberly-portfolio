@@ -9,11 +9,9 @@ import {
 import { useRef } from "react";
 
 const lines = [
-  { text: "Boring is expensive.", opacity: 1 },
-  { text: "Pitches don't land.", opacity: 0.75 },
-  { text: "Websites don't convert.", opacity: 0.55 },
-  { text: "Buyers don't care.", opacity: 0.4 },
-  { text: "Opportunities pass.", opacity: 0.25 },
+  { text: "Find what makes you different.", opacity: 1 },
+  { text: "Tell a story worth following.", opacity: 0.8 },
+  { text: "Show up with purpose.", opacity: 0.65 },
 ];
 
 function ManifestoLine({
@@ -74,9 +72,9 @@ export function Manifesto() {
           style={{ opacity: headingOpacity, y: headingY }}
           className="font-heading text-[clamp(2rem,6vw,5rem)] uppercase leading-[0.95] text-accent"
         >
-          Why can&apos;t I
+          Make your brand
           <br />
-          be boring?
+          memorable.
         </motion.h2>
 
         <div className="flex flex-col gap-1 md:gap-2">
@@ -94,10 +92,8 @@ export function Manifesto() {
           style={{ opacity: bodyOpacity, y: bodyY }}
           className="max-w-2xl text-lg leading-relaxed text-text/70 md:text-xl"
         >
-          &ldquo;Boring&rdquo; is when nothing clicks.{" "}
-          <span className="text-accent">
-            I help you build work that does.
-          </span>
+          We start with what makes your brand distinct and turn it into content
+          people can recognize, remember, and come back to.
         </motion.p>
       </div>
     </section>

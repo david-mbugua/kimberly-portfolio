@@ -17,8 +17,8 @@ export default function Home() {
         <Approach />
         <WhatWeDo />
         <WorkCarousel />
-        <Footer />
       </main>
+      <Footer />
     </SmoothScroll>
   );
 }

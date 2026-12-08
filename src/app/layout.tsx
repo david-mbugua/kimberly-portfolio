@@ -17,24 +17,21 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const title = "Nurielle Creatives | Brand Strategy, Social Media & Content";
+const description =
+  "Nurielle Creatives helps brands clarify their message, manage their social media, and create content people want to follow.";
+
 export const metadata: Metadata = {
-  title: "Kimberly Chege | Social Media Marketer — I Make You Un-Boring",
-  description:
-    "Kimberly Chege is a social media marketer turning static brands into living, breathing communities. Content creation, executive branding, and digital outreach.",
-  keywords: [
-    "social media marketer",
-    "content creator",
-    "digital marketing",
-    "Kimberly Chege",
-    "brand strategy",
-    "social media management",
-  ],
+  metadataBase: new URL("https://kimberly-chege.vercel.app"),
+  title,
+  description,
   openGraph: {
-    title: "Kimberly Chege | I Make You Un-Boring",
-    description:
-      "Social Media Marketer turning static brands into living, breathing communities.",
+    title,
+    description,
+    siteName: "Nurielle Creatives",
     type: "website",
   },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({

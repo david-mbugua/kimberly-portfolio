@@ -2,7 +2,7 @@
 @import "lenis/dist/lenis.css";
 
 /* ============================================
-   THEME — Design tokens for Kimberly Portfolio
+   THEME — Nurielle Creatives design tokens
    ============================================ */
 @theme inline {
   --color-bg: #050505;
@@ -83,6 +83,24 @@ html, body {
   margin-top: -26px;
 }
 
+[data-native-cursor], [data-native-cursor] * {
+  cursor: pointer !important;
+}
+
+[data-native-cursor][aria-disabled="true"], [data-native-cursor][aria-disabled="true"] * {
+  cursor: default !important;
+}
+
+body:has([data-native-cursor]:hover) .custom-cursor {
+  visibility: hidden;
+}
+
+@media (hover: none) {
+  .custom-cursor {
+    display: none;
+  }
+}
+
 .custom-cursor-text {
   position: absolute;
   inset: 0;
@@ -104,7 +122,7 @@ html, body {
 }
 
 /* ============================================
-   TEXT OUTLINE EFFECT (for UN-BORING)
+   TEXT OUTLINE EFFECT
    ============================================ */
 .text-outline {
   -webkit-text-stroke: 2px #f3f4f6;

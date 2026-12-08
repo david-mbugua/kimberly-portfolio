@@ -1,238 +1,305 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { CirclePlay, ExternalLink, Film, ImageIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 
-const featuredProjects = [
+type ProjectLink = {
+  href: string;
+  label: string;
+};
+
+type Project = {
+  title: string;
+  category: string;
+  platform: string;
+  description: string;
+  image: string;
+} & ({ href: string; clips?: never } | { href?: never; clips: ProjectLink[] });
+
+const featuredProjects: Project[] = [
   {
     title: "Rhema Feast Worship Moments",
-    category: "Event Storytelling",
+    category: "Event recap",
     platform: "Google Drive",
     description:
       "A worship-focused recap of Rhema Feast, a Kenyan Christian gathering, highlighting the energy and emotion of the event.",
     href: "https://drive.google.com/file/d/1yOazORcWD7A1lInmqbxgWzdam0bisC_J/view?usp=share_link",
     image: "/projects/rhema-fest.jpg",
-    stats: ["Event recap", "Vertical reel"],
+  },
+  {
+    title: "Pendo — A Day in the Life: Ministry Edition",
+    category: "Day-in-the-life reel",
+    platform: "Google Drive",
+    description: "A short-form look at a day in ministry for Pendo.",
+    href: "https://drive.google.com/file/d/1_cx2lQSNpQlxKQYrIdW6g1mcVxNuJUjn/view",
+    image: "/projects/pendo-ministry.webp",
+  },
+  {
+    title: "Event Reels & Stories",
+    category: "Event content collection",
+    platform: "Google Drive",
+    description: "Three clips from a collection of reels and stories created for an event.",
+    image: "/projects/event-reels.webp",
+    clips: [
+      { label: "Clip 1", href: "https://drive.google.com/file/d/1cEW-hDj1OTmFgb1E2bVww9X4MWzaVFXS/view" },
+      { label: "Clip 2", href: "https://drive.google.com/file/d/1iXOkebver2R1z5JWUeNRrv3acYUwmftr/view" },
+      { label: "Clip 3", href: "https://drive.google.com/file/d/1EM39TZoEES4w3mpE2MSmAhCL-3vZ2tjw/view" },
+    ],
   },
   {
     title: "Best Moments of Rhema Feast 2026",
-    category: "Cultural Storytelling",
+    category: "Event recap",
     platform: "Google Drive",
     description:
-      "Night-time celebration cut with fireworks, skyline reflections, and a Kenyan flag at the centre of the frame.",
+      "A nighttime celebration with fireworks, skyline reflections, and a Kenyan flag at the centre of the frame.",
     href: "https://drive.google.com/file/d/1ZtYpWFiAytH8RSax5mFY0vOcQs7z_y46/view?usp=share_link",
     image: "/projects/fireworks-flag.jpg",
-    stats: ["Event moment", "Social-first edit"],
   },
   {
     title: "Emotional Maturity — Part 1",
-    category: "Interview Reel",
+    category: "Interview reel",
     platform: "Google Drive",
     description:
-      "A conversational reel opening up emotional maturity and the relationships that shape how we connect.",
+      "A short-form interview exploring emotional maturity and how it shapes our relationships.",
     href: "https://drive.google.com/file/d/1Tw0_D4ouK35pX_spwx197V-65qcoymoX/view?usp=share_link",
     image: "/projects/emotional-maturity.jpg",
-    stats: ["Interview series", "Part 1"],
   },
   {
     title: "Summit Overview",
-    category: "Event Storytelling",
+    category: "Event recap",
     platform: "Google Drive",
-    description:
-      "A concise event recap built to make the summit feel active, clear, and worth remembering.",
+    description: "A short video recap of highlights from the summit.",
     href: "https://drive.google.com/file/d/1mEPgRtZTE60_SfNv-38PKPg-gkbc9AO3/view",
-    image:
-      "https://drive.google.com/thumbnail?id=1mEPgRtZTE60_SfNv-38PKPg-gkbc9AO3&sz=w1600",
-    stats: ["Summit recap", "Video overview"],
+    image: "/projects/summit-overview.webp",
   },
   {
     title: "The Mwesigwas Christmas Reel",
-    category: "Lifestyle Reel",
+    category: "Lifestyle reel",
     platform: "Google Drive",
-    description:
-      "Warm seasonal storytelling with the kind of family-first pacing that feels made for social.",
+    description: "A seasonal reel centred on a family Christmas.",
     href: "https://drive.google.com/file/d/1EdHBRGFTQdufIo6GZAu2Vk2-Wc_6MlJk/view",
-    image:
-      "https://drive.google.com/thumbnail?id=1EdHBRGFTQdufIo6GZAu2Vk2-Wc_6MlJk&sz=w1600",
-    stats: ["Christmas reel", "Social-first edit"],
+    image: "/projects/mwesigwas-christmas.webp",
   },
   {
     title: "Forever Fragrance Ke",
-    category: "Product Reel",
+    category: "Product reel",
     platform: "Instagram",
-    description:
-      "A fragrance reel shaped around visual texture, desire, and fast product storytelling.",
+    description: "A short fragrance reel that puts the product and its visual details centre stage.",
     href: "https://www.instagram.com/reels/DROj9fFDH_Y/",
-    image:
-      "https://images.unsplash.com/photo-1541643600914-78b084683601?w=1200&q=80",
-    stats: ["Product content", "Instagram reel"],
+    image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=1200&q=80",
   },
 ];
 
-const archiveLinks = [
+const archiveLinks: ProjectLink[] = [
   {
     label: "Ruach West Social Media Manager",
-    href: "https://www.instagram.com/ruachwest?stkn=Z3NlcTBlM2I2aGY0"
+    href: "https://www.instagram.com/ruachwest?stkn=Z3NlcTBlM2I2aGY0",
   },
   {
     label: "Biolinx Africa LinkedIn",
-    href: "https://www.linkedin.com/posts/robertkaranja_cancerresearch-innovation-activity-7353054478188634112-ljZm",
+    href: "https://www.linkedin.com/feed/update/urn:li:activity:7353054478188634112/",
   },
-  {
-    label: "Forever Fragrance TikTok 01",
-    href: "https://vm.tiktok.com/ZMAFg29q6/",
-  },
-  {
-    label: "Forever Fragrance TikTok 02",
-    href: "https://vm.tiktok.com/ZMAcjTkww/",
-  },
-  {
-    label: "Kimmy's Treats TikTok 01",
-    href: "https://vm.tiktok.com/ZMAcjA2jm/",
-  },
-  {
-    label: "Kimmy's Treats TikTok 02",
-    href: "https://vm.tiktok.com/ZMAcjMVoe/",
-  },
-  
+  { label: "Forever Fragrance TikTok 01", href: "https://vm.tiktok.com/ZMAFg29q6/" },
+  { label: "Forever Fragrance TikTok 02", href: "https://vm.tiktok.com/ZMAcjTkww/" },
+  { label: "Kimmy's Treats TikTok 01", href: "https://vm.tiktok.com/ZMAcjA2jm/" },
+  { label: "Kimmy's Treats TikTok 02", href: "https://vm.tiktok.com/ZMAcjMVoe/" },
 ];
+
+const edgeTolerance = 2;
+const carouselButtonClass =
+  "flex size-12 items-center justify-center rounded-full border border-white/30 text-text transition-colors hover:border-accent-green hover:text-accent-green focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green aria-disabled:opacity-35 aria-disabled:hover:border-white/30 aria-disabled:hover:text-text";
+
+function ProjectCard({ project }: { project: Project }) {
+  const links = project.clips ?? [{ href: project.href, label: "Watch project" }];
+
+  return (
+    <li className="group relative flex min-h-[508px] w-[82vw] shrink-0 snap-start overflow-hidden rounded-2xl bg-card-dark md:min-h-[560px] md:w-[46vw] lg:w-[34vw]">
+      <Image
+        src={project.image}
+        alt=""
+        fill
+        className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        sizes="(max-width: 767px) 82vw, (max-width: 1023px) 46vw, 34vw"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/15" />
+
+      <div className="relative z-10 flex w-full flex-col items-start justify-between gap-28 p-6 md:p-8">
+        <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-text">
+          {project.platform}
+        </span>
+
+        <div>
+          <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-accent-green">
+            {project.category}
+          </p>
+          <h3 className="mb-3 font-heading text-3xl uppercase leading-tight md:text-4xl">
+            {project.title}
+          </h3>
+          <p className="mb-5 max-w-md text-sm leading-relaxed text-white/85">
+            {project.description}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={project.clips ? `${link.label} from ${project.title}` : `Watch project: ${project.title}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-black/40 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-accent-green hover:text-accent-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-green"
+              >
+                {link.label}
+                <ExternalLink aria-hidden="true" className="size-3.5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
 
 export function WorkCarousel() {
   const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLUListElement>(null);
+  const scrollTarget = useRef<number | null>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+  const reduceMotion = useReducedMotion();
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const updateBounds = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = track;
+      setAtStart(scrollLeft <= edgeTolerance);
+      setAtEnd(scrollWidth - clientWidth - scrollLeft <= edgeTolerance);
+
+      if (scrollTarget.current !== null && Math.abs(scrollLeft - scrollTarget.current) <= edgeTolerance) {
+        scrollTarget.current = null;
+      }
+    };
+
+    function resetTarget() {
+      scrollTarget.current = null;
+      updateBounds();
+    }
+
+    const resizeObserver = new ResizeObserver(resetTarget);
+    resizeObserver.observe(track);
+    track.addEventListener("scroll", updateBounds, { passive: true });
+    track.addEventListener("scrollend", resetTarget);
+    updateBounds();
+
+    return () => {
+      resizeObserver.disconnect();
+      track.removeEventListener("scroll", updateBounds);
+      track.removeEventListener("scrollend", resetTarget);
+    };
+  }, []);
+
+  function moveProject(direction: -1 | 1) {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const from = scrollTarget.current ?? track.scrollLeft;
+    if (direction === -1 ? from <= edgeTolerance : maxScroll - from <= edgeTolerance) return;
+
+    const scrollPadding = parseFloat(getComputedStyle(track).scrollPaddingLeft);
+    const start = track.getBoundingClientRect().left + scrollPadding;
+    const stops = Array.from(track.children, (card) => {
+      const left = track.scrollLeft + card.getBoundingClientRect().left - start;
+      return Math.max(0, Math.min(maxScroll, left));
+    });
+    const target =
+      direction === 1
+        ? stops.find((left) => left > from + edgeTolerance) ?? maxScroll
+        : stops.findLast((left) => left < from - edgeTolerance) ?? 0;
+
+    scrollTarget.current = target;
+    track.scrollTo({ left: target, behavior: reduceMotion ? "instant" : "smooth" });
+  }
 
   return (
-    <section id="work" ref={sectionRef} className="py-32 md:py-40">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="mb-12 px-6 md:mb-16 md:px-16 lg:px-24"
-      >
-        <h2 className="font-heading text-[clamp(2rem,5vw,4.5rem)] uppercase leading-none">
-          Proof in Motion
-        </h2>
-        <p className="mt-4 max-w-2xl text-text/50">
-          Reels, recaps, product moments, and brand content Kimberly has shaped
-          across social platforms.
-        </p>
-      </motion.div>
-
-      <div className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-8 md:gap-8 md:px-16 lg:px-24 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        {featuredProjects.map((project, i) => (
-          <motion.div
-            key={project.title}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{
-              delay: 0.2 + i * 0.1,
-              duration: 0.7,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="group relative h-[72vh] min-h-[560px] w-[82vw] flex-shrink-0 snap-center overflow-hidden rounded-2xl bg-card-dark md:w-[46vw] lg:w-[34vw]"
-          >
-            <Image
-              src={project.image}
-              alt={project.title}
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-              sizes="(max-width: 768px) 82vw, (max-width: 1024px) 46vw, 34vw"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent" />
-
-            <div className="relative z-10 flex h-full flex-col justify-between p-6 md:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <span className="w-fit rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-text backdrop-blur-sm">
-                  {project.platform}
-                </span>
-                <CirclePlay className="h-11 w-11 text-white/80 transition-colors duration-300 group-hover:text-accent" />
-              </div>
-
-              <div className="flex flex-col gap-5">
-                <div className="flex flex-wrap gap-2">
-                  {project.stats.map((stat) => (
-                    <span
-                      key={stat}
-                      className="rounded-full border border-white/15 bg-black/20 px-3 py-1 text-[10px] uppercase tracking-[0.16em] text-text/70 backdrop-blur-sm"
-                    >
-                      {stat}
-                    </span>
-                  ))}
-                </div>
-
-                <div>
-                  <p className="mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-accent">
-                    <Film className="h-4 w-4" />
-                    {project.category}
-                  </p>
-                  <h3 className="mb-3 font-heading text-3xl uppercase leading-tight md:text-4xl">
-                    {project.title}
-                  </h3>
-                  <p className="max-w-md text-sm leading-relaxed text-text/65">
-                    {project.description}
-                  </p>
-                </div>
-
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs uppercase tracking-[0.16em] text-text backdrop-blur-sm transition-all duration-300 hover:border-accent hover:bg-accent/15 hover:text-accent"
-                >
-                  Watch Work
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-
+    <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="py-24 md:py-32">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-5 px-6 md:mb-10 md:px-16 lg:px-24">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{
-            delay: 0.2 + featuredProjects.length * 0.1,
-            duration: 0.7,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="relative flex h-[72vh] min-h-[640px] w-[82vw] flex-shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:min-h-[560px] md:w-[46vw] md:p-8 lg:w-[34vw]"
+          initial={{ opacity: 0, y: 24 }}
+          animate={isInView || reduceMotion ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: reduceMotion ? 0 : 0.55 }}
         >
-          <div className="flex items-start justify-between gap-6">
-            <span className="rounded-full border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-text/50">
-              Work Trail
-            </span>
-            <ImageIcon className="h-10 w-10 text-accent" />
-          </div>
-
-          <div>
-            <h3 className="mb-4 font-heading text-3xl uppercase leading-none md:text-5xl">
-              More Across Platforms
-            </h3>
-            <p className="mb-6 max-w-md text-sm leading-relaxed text-text/55 md:mb-8">
-              A growing set of TikTok, Instagram, LinkedIn, and proposal work
-              that can keep expanding as Kimberly sends more links.
-            </p>
-
-            <div className="flex flex-col gap-2 md:gap-3">
-              {archiveLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/link flex items-center justify-between gap-4 border-b border-white/10 py-2 text-xs text-text/70 transition-colors duration-300 hover:text-accent md:py-3 md:text-sm"
-                >
-                  <span>{link.label}</span>
-                  <ExternalLink className="h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                </a>
-              ))}
-            </div>
-          </div>
+          <h2 id="work-heading" className="font-heading text-[clamp(2.75rem,7vw,5.75rem)] uppercase leading-none">
+            Projects
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-text/70 md:text-base">
+            Content creation for brands and events, from product reels to live recaps.
+          </p>
         </motion.div>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-label="Previous project"
+            aria-controls="featured-projects"
+            aria-disabled={atStart}
+            data-native-cursor
+            className={carouselButtonClass}
+            onClick={() => moveProject(-1)}
+          >
+            <ArrowLeft aria-hidden="true" className="size-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next project"
+            aria-controls="featured-projects"
+            aria-disabled={atEnd}
+            data-native-cursor
+            className={carouselButtonClass}
+            onClick={() => moveProject(1)}
+          >
+            <ArrowRight aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+      </div>
+
+      <ul
+        id="featured-projects"
+        ref={trackRef}
+        aria-label="Featured projects"
+        role="list"
+        data-lenis-prevent-horizontal
+        onWheel={() => { scrollTarget.current = null; }}
+        onPointerDown={() => { scrollTarget.current = null; }}
+        onFocus={() => { scrollTarget.current = null; }}
+        className="flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-6 pb-5 scroll-px-6 [scrollbar-width:none] md:gap-8 md:px-16 md:scroll-px-16 lg:px-24 lg:scroll-px-24 [&::-webkit-scrollbar]:hidden"
+      >
+        {featuredProjects.map((project) => (
+          <ProjectCard key={project.title} project={project} />
+        ))}
+      </ul>
+
+      <div className="mt-12 px-6 md:px-16 lg:px-24">
+        <h3 className="mb-5 font-heading text-3xl uppercase md:text-4xl">More Work</h3>
+        <ul className="grid gap-x-9 md:grid-cols-2" aria-label="More work" role="list">
+          {archiveLinks.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-12 items-center justify-between gap-4 border-b border-white/15 py-3 text-sm text-text/75 transition-colors hover:text-accent-green focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green"
+              >
+                {link.label}
+                <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
