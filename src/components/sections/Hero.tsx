@@ -1,6 +1,9 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
+import Image from "next/image";
+import { ArrowDown } from "lucide-react";
+import brandLogo from "../../../public/brand/nurielle-creatives.png";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 40 },
@@ -16,12 +19,10 @@ const fadeUp: Variants = {
 };
 
 export function Hero() {
-  const currentYear = new Date().getFullYear();
-
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen flex-col justify-center overflow-hidden px-6 py-20 md:px-16 lg:px-24"
+      className="relative flex min-h-screen flex-col justify-center overflow-hidden px-6 pb-20 pt-28 md:px-16 md:pt-24 lg:px-24"
     >
       {/* Animated gradient orbs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -43,77 +44,65 @@ export function Hero() {
 
       {/* Content */}
       <div className="relative z-10 flex max-w-[1400px] flex-col">
-        <motion.p
+        <motion.div
           custom={0}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="mb-4 text-sm uppercase tracking-[0.3em] text-muted md:text-base"
+          className="mb-9 md:mb-11"
         >
-          Portfolio ©{currentYear}
-        </motion.p>
+          <Image
+            src={brandLogo}
+            alt=""
+            sizes="(min-width: 768px) 224px, 176px"
+            loading="eager"
+            className="h-auto w-44 md:w-56"
+          />
+        </motion.div>
 
-        <motion.h2
+        <motion.h1
           custom={1}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="mb-6 max-w-2xl font-body text-xl font-light leading-relaxed text-text/80 md:text-2xl"
+          className="mb-8 font-heading text-[clamp(3rem,12.5vw,11rem)] font-normal uppercase leading-[0.9] tracking-tight"
         >
-          Hi, I&apos;m Kimberly Chege.
-        </motion.h2>
+          Nurielle{" "}
+          <span className="text-outline block">Creatives</span>
+        </motion.h1>
 
-        <motion.div
+        <motion.p
           custom={2}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="mb-8"
+          className="mb-9 max-w-lg font-body text-base leading-relaxed text-text/75 md:text-lg"
         >
-          <h1 className="font-heading text-[clamp(3rem,12vw,12rem)] uppercase leading-[0.85] tracking-tight">
-            I Make You
-          </h1>
-          <span className="text-outline inline-block font-heading text-[clamp(3rem,12vw,12rem)] uppercase leading-[0.85] tracking-tight">
-            Un-Boring.
-          </span>
-        </motion.div>
+          We help brands find their voice, show up consistently, and tell stories
+          worth following through brand strategy, social media management, and
+          content creation.
+        </motion.p>
 
-        <motion.p
+        <motion.div
           custom={3}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="mb-12 max-w-xl font-body text-base leading-relaxed text-text/60 md:text-lg"
+          className="flex flex-wrap items-center gap-3"
         >
-          A Social Media Marketer turning static brands into living, breathing
-          communities. I don&apos;t just post content; I build experiences that
-          leave an impression.
-        </motion.p>
-
-        <motion.a
-          custom={4}
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          href="#manifesto"
-          className="group inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-xs uppercase tracking-[0.2em] text-text transition-all duration-300 hover:border-accent hover:bg-accent/10 hover:text-accent"
-        >
-          Scroll to Discover
-          <svg
-            className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            viewBox="0 0 12 12"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+          <a
+            href="#work"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-green px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-bg transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green"
           >
-            <path
-              d="M1 11L11 1M11 1H3M11 1V9"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </motion.a>
+            View projects <ArrowDown aria-hidden="true" className="size-4" />
+          </a>
+          <a
+            href="#contact"
+            className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-text transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green"
+          >
+            Contact us
+          </a>
+        </motion.div>
       </div>
     </section>
   );

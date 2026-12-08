@@ -5,32 +5,25 @@ import { useRef } from "react";
 
 const services = [
   {
+    title: "Brand Strategy",
+    description:
+      "Define who you want to reach, what makes your brand distinct, and how to talk about it consistently.",
+    bg: "bg-card-dark",
+    text: "text-text",
+  },
+  {
     title: "Social Media Management",
-    description: "Turning ghost towns into bustling, engaged communities.",
+    description:
+      "Plan and publish consistently, engage with your audience, and use what you learn to guide what comes next.",
     bg: "bg-card-light",
     text: "text-bg",
-    accent: "text-accent",
   },
   {
     title: "Content Creation",
-    description: "Visuals that make them stop the doom-scroll.",
+    description:
+      "Create social-first reels, stories, and event recaps that bring your brand to life.",
     bg: "bg-accent-green",
     text: "text-bg",
-    accent: "text-bg/60",
-  },
-  {
-    title: "Executive Branding",
-    description: "Positioning CEOs and founders as thought leaders.",
-    bg: "bg-card-dark",
-    text: "text-text",
-    accent: "text-accent",
-  },
-  {
-    title: "Digital Outreach",
-    description: "Turning your vision into a brand people understand and remember.",
-    bg: "bg-accent-pink",
-    text: "text-text",
-    accent: "text-text/60",
   },
 ];
 
@@ -63,24 +56,13 @@ function ServiceCard({
     >
       <motion.div
         style={{ scale }}
-        className={`${service.bg} ${service.text} flex h-[85vh] flex-col justify-between rounded-3xl p-8 shadow-2xl md:p-16`}
+        className={`${service.bg} ${service.text} flex h-[85vh] flex-col justify-end rounded-3xl p-8 shadow-2xl md:p-16`}
       >
-        <div className="flex items-start justify-between">
-          <span
-            className={`${service.accent} font-heading text-6xl md:text-8xl`}
-          >
-            0{index + 1}
-          </span>
-          <span className="rounded-full border border-current/20 px-4 py-1.5 text-xs uppercase tracking-[0.2em] opacity-50">
-            Service
-          </span>
-        </div>
-
         <div className="flex flex-col gap-4">
           <h3 className="font-heading text-[clamp(2rem,5vw,5rem)] uppercase leading-[0.9]">
             {service.title}
           </h3>
-          <p className="max-w-lg text-lg opacity-60 md:text-xl">
+          <p className="max-w-lg text-lg opacity-75 md:text-xl">
             {service.description}
           </p>
         </div>
@@ -102,12 +84,8 @@ export function WhatWeDo() {
         className="py-20 md:py-32"
       >
         <h2 className="font-heading text-[clamp(2rem,5vw,4.5rem)] uppercase leading-none">
-          What I Do
+          What We Do
         </h2>
-        <p className="mt-4 max-w-md text-text/50">
-          Every brand has something special. I help you find it, shape it, and
-          share it with the world.
-        </p>
       </motion.div>
 
       <div className="relative pb-[20vh]">

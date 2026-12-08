@@ -1,10 +1,11 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
+import Image from "next/image";
 import { useRef } from "react";
 import { Mail, Phone } from "lucide-react";
+import brandLogo from "../../../public/brand/nurielle-creatives.png";
 
-// Social Icons (lucide-react dropped brand icons)
 function InstagramIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -15,65 +16,14 @@ function InstagramIcon({ className }: { className?: string }) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
     </svg>
   );
 }
-
-function LinkedinIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-      <rect x="2" y="9" width="4" height="12"></rect>
-      <circle cx="4" cy="4" r="2"></circle>
-    </svg>
-  );
-}
-
-function TikTokIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5v3a8 8 0 0 1-5-3v5.5a4 4 0 0 1-4 4z" />
-    </svg>
-  );
-}
-
-const socials = [
-  {
-    icon: InstagramIcon,
-    href: "https://instagram.com/",
-    label: "Instagram",
-  },
-  {
-    icon: TikTokIcon,
-    href: "https://tiktok.com/",
-    label: "TikTok",
-  },
-  {
-    icon: LinkedinIcon,
-    href: "https://linkedin.com/in/",
-    label: "LinkedIn",
-  },
-];
 
 export function Footer() {
   const ref = useRef<HTMLElement>(null);
@@ -85,8 +35,8 @@ export function Footer() {
       ref={ref}
       className="relative overflow-hidden px-6 pb-8 pt-32 md:px-16 md:pt-48 lg:px-24"
     >
-      {/* Gradient accent glow */}
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[400px] w-[600px] -translate-x-1/2 rounded-full opacity-20 blur-[150px]"
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-[400px] w-[600px] -translate-x-1/2 rounded-full opacity-20 blur-[150px]"
         style={{ background: "radial-gradient(circle, #B026FF 0%, transparent 70%)" }}
       />
 
@@ -102,46 +52,44 @@ export function Footer() {
           Together
         </h2>
 
-        <div className="flex flex-col gap-12 border-t border-white/10 pt-12 md:flex-row md:items-end md:justify-between">
-          {/* Contact info */}
+        <div className="flex flex-col gap-8 border-t border-white/10 pt-10 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-4">
             <a
               href="mailto:kimberlychege21@gmail.com"
-              className="group flex items-center gap-3 text-lg transition-colors duration-300 hover:text-accent md:text-xl"
+              className="flex w-fit max-w-full items-center gap-3 text-base transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green md:text-xl"
             >
-              <Mail className="h-5 w-5 text-accent" />
-              kimberlychege21@gmail.com
+              <Mail aria-hidden="true" className="size-5 shrink-0 text-accent" />
+              <span className="break-all">kimberlychege21@gmail.com</span>
             </a>
             <a
               href="tel:+254759124635"
-              className="group flex items-center gap-3 text-lg transition-colors duration-300 hover:text-accent md:text-xl"
+              className="flex w-fit items-center gap-3 text-base transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green md:text-xl"
             >
-              <Phone className="h-5 w-5 text-accent" />
+              <Phone aria-hidden="true" className="size-5 text-accent" />
               +254 759 124 635
             </a>
           </div>
 
-          {/* Social links */}
-          <div className="flex items-center gap-4">
-            {socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 transition-all duration-300 hover:border-accent hover:bg-accent/10 hover:text-accent"
-                aria-label={social.label}
-              >
-                <social.icon className="h-5 w-5" />
-              </a>
-            ))}
-          </div>
+          <a
+            href="https://www.instagram.com/nurielle_creatives/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Nurielle Creatives on Instagram"
+            className="inline-flex min-h-12 w-fit items-center gap-2 rounded-full border border-white/20 px-4 transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green"
+          >
+            <InstagramIcon className="size-5" />
+            <span>@nurielle_creatives</span>
+          </a>
         </div>
 
-        {/* Copyright */}
-        <div className="mt-16 flex flex-col gap-2 text-xs uppercase tracking-[0.2em] text-text/30 md:flex-row md:items-center md:justify-between">
-          <span>© {new Date().getFullYear()} Kimberly Chege</span>
-          <span>Designed with 💜</span>
+        <div className="mt-16 flex flex-col gap-5 text-xs uppercase tracking-[0.14em] text-text/55 md:flex-row md:items-end md:justify-between">
+          <Image
+            src={brandLogo}
+            alt=""
+            sizes="144px"
+            className="h-auto w-36"
+          />
+          <span>© {new Date().getFullYear()} Nurielle Creatives</span>
         </div>
       </motion.div>
     </footer>
