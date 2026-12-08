@@ -95,6 +95,10 @@ body:has([data-native-cursor]:hover) .custom-cursor {
   visibility: hidden;
 }
 
+html:has(.project-video-dialog[open]) {
+  overflow: hidden;
+}
+
 @media (hover: none) {
   .custom-cursor {
     display: none;
