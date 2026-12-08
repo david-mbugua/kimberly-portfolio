@@ -3,83 +3,88 @@
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Play, X } from "lucide-react";
 
 type ProjectLink = {
   href: string;
   label: string;
 };
 
-type Project = {
+type ProjectDetails = {
   title: string;
   category: string;
-  platform: string;
   description: string;
   image: string;
-} & ({ href: string; clips?: never } | { href?: never; clips: ProjectLink[] });
+};
+
+type VideoProject = ProjectDetails & { video: string };
+type Project = VideoProject | (ProjectDetails & { href: string; platform: string });
 
 const featuredProjects: Project[] = [
   {
     title: "Rhema Feast Worship Moments",
     category: "Event recap",
-    platform: "Google Drive",
     description:
       "A worship-focused recap of Rhema Feast, a Kenyan Christian gathering, highlighting the energy and emotion of the event.",
-    href: "https://drive.google.com/file/d/1yOazORcWD7A1lInmqbxgWzdam0bisC_J/view?usp=share_link",
+    video: "/videos/rhema-worship.mp4",
     image: "/projects/rhema-fest.jpg",
+  },
+  {
+    title: "A54 Go-Karting",
+    category: "Event reel",
+    description: "A trackside recap that follows the drivers from getting suited up to racing on the circuit.",
+    video: "/videos/a54-go-karting.mp4",
+    image: "/projects/a54-go-karting.webp",
+  },
+  {
+    title: "The Praise Room",
+    category: "Event recap",
+    description: "A recap of The Praise Room, from the stage to the people singing and dancing in the crowd.",
+    video: "/videos/the-praise-room.mp4",
+    image: "/projects/the-praise-room.webp",
+  },
+  {
+    title: "Spontaneous Worship",
+    category: "Event reel",
+    description: "A live worship clip capturing the performers and congregation in the room.",
+    video: "/videos/spontaneous-worship.mp4",
+    image: "/projects/spontaneous-worship.webp",
   },
   {
     title: "Pendo — A Day in the Life: Ministry Edition",
     category: "Day-in-the-life reel",
-    platform: "Google Drive",
     description: "A short-form look at a day in ministry for Pendo.",
-    href: "https://drive.google.com/file/d/1_cx2lQSNpQlxKQYrIdW6g1mcVxNuJUjn/view",
+    video: "/videos/pendo-ministry.mp4",
     image: "/projects/pendo-ministry.webp",
-  },
-  {
-    title: "Event Reels & Stories",
-    category: "Event content collection",
-    platform: "Google Drive",
-    description: "Three clips from a collection of reels and stories created for an event.",
-    image: "/projects/event-reels.webp",
-    clips: [
-      { label: "Clip 1", href: "https://drive.google.com/file/d/1cEW-hDj1OTmFgb1E2bVww9X4MWzaVFXS/view" },
-      { label: "Clip 2", href: "https://drive.google.com/file/d/1iXOkebver2R1z5JWUeNRrv3acYUwmftr/view" },
-      { label: "Clip 3", href: "https://drive.google.com/file/d/1EM39TZoEES4w3mpE2MSmAhCL-3vZ2tjw/view" },
-    ],
   },
   {
     title: "Best Moments of Rhema Feast 2026",
     category: "Event recap",
-    platform: "Google Drive",
     description:
       "A nighttime celebration with fireworks, skyline reflections, and a Kenyan flag at the centre of the frame.",
-    href: "https://drive.google.com/file/d/1ZtYpWFiAytH8RSax5mFY0vOcQs7z_y46/view?usp=share_link",
+    video: "/videos/rhema-highlights.mp4",
     image: "/projects/fireworks-flag.jpg",
   },
   {
     title: "Emotional Maturity — Part 1",
     category: "Interview reel",
-    platform: "Google Drive",
     description:
       "A short-form interview exploring emotional maturity and how it shapes our relationships.",
-    href: "https://drive.google.com/file/d/1Tw0_D4ouK35pX_spwx197V-65qcoymoX/view?usp=share_link",
+    video: "/videos/emotional-maturity.mp4",
     image: "/projects/emotional-maturity.jpg",
   },
   {
     title: "Summit Overview",
     category: "Event recap",
-    platform: "Google Drive",
     description: "A short video recap of highlights from the summit.",
-    href: "https://drive.google.com/file/d/1mEPgRtZTE60_SfNv-38PKPg-gkbc9AO3/view",
+    video: "/videos/summit-overview.mp4",
     image: "/projects/summit-overview.webp",
   },
   {
     title: "The Mwesigwas Christmas Reel",
     category: "Lifestyle reel",
-    platform: "Google Drive",
     description: "A seasonal reel centred on a family Christmas.",
-    href: "https://drive.google.com/file/d/1EdHBRGFTQdufIo6GZAu2Vk2-Wc_6MlJk/view",
+    video: "/videos/mwesigwas-christmas.mp4",
     image: "/projects/mwesigwas-christmas.webp",
   },
   {
@@ -110,10 +115,16 @@ const archiveLinks: ProjectLink[] = [
 const edgeTolerance = 2;
 const carouselButtonClass =
   "flex size-12 items-center justify-center rounded-full border border-white/30 text-text transition-colors hover:border-accent-green hover:text-accent-green focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green aria-disabled:opacity-35 aria-disabled:hover:border-white/30 aria-disabled:hover:text-text";
+const projectActionClass =
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-black/40 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-accent-green hover:text-accent-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-green";
 
-function ProjectCard({ project }: { project: Project }) {
-  const links = project.clips ?? [{ href: project.href, label: "Watch project" }];
-
+function ProjectCard({
+  project,
+  onWatch,
+}: {
+  project: Project;
+  onWatch: (project: VideoProject) => void;
+}) {
   return (
     <li className="group relative flex min-h-[508px] w-[82vw] shrink-0 snap-start overflow-hidden rounded-2xl bg-card-dark md:min-h-[560px] md:w-[46vw] lg:w-[34vw]">
       <Image
@@ -125,12 +136,14 @@ function ProjectCard({ project }: { project: Project }) {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/15" />
 
-      <div className="relative z-10 flex w-full flex-col items-start justify-between gap-28 p-6 md:p-8">
-        <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-text">
-          {project.platform}
-        </span>
+      <div className="relative z-10 flex w-full flex-col items-start gap-28 p-6 md:p-8">
+        {"platform" in project && (
+          <span className="rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-text">
+            {project.platform}
+          </span>
+        )}
 
-        <div>
+        <div className="mt-auto">
           <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-accent-green">
             {project.category}
           </p>
@@ -140,21 +153,33 @@ function ProjectCard({ project }: { project: Project }) {
           <p className="mb-5 max-w-md text-sm leading-relaxed text-white/85">
             {project.description}
           </p>
-          <div className="flex flex-wrap gap-2">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={project.clips ? `${link.label} from ${project.title}` : `Watch project: ${project.title}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-black/40 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-accent-green hover:text-accent-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-green"
-              >
-                {link.label}
-                <ExternalLink aria-hidden="true" className="size-3.5" />
-              </a>
-            ))}
-          </div>
+          {"video" in project ? (
+            <button
+              type="button"
+              aria-label={`Watch project: ${project.title}`}
+              aria-haspopup="dialog"
+              data-native-cursor
+              className={projectActionClass}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                onWatch(project);
+              }}
+            >
+              <Play aria-hidden="true" className="size-3.5" />
+              Watch project
+            </button>
+          ) : (
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Watch on ${project.platform}: ${project.title}`}
+              className={projectActionClass}
+            >
+              Watch on {project.platform}
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+            </a>
+          )}
         </div>
       </div>
     </li>
@@ -164,11 +189,15 @@ function ProjectCard({ project }: { project: Project }) {
 export function WorkCarousel() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
+  const playerDialogRef = useRef<HTMLDialogElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const scrollTarget = useRef<number | null>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
   const reduceMotion = useReducedMotion();
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [activeProject, setActiveProject] = useState<VideoProject | null>(null);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -225,6 +254,28 @@ export function WorkCarousel() {
     track.scrollTo({ left: target, behavior: reduceMotion ? "instant" : "smooth" });
   }
 
+  function watchProject(project: VideoProject) {
+    setActiveProject(project);
+    playerDialogRef.current?.showModal();
+  }
+
+  function closePlayer() {
+    videoRef.current?.pause();
+    setActiveProject(null);
+    setPlaybackFailed(false);
+  }
+
+  function retryPlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+
+    setPlaybackFailed(false);
+    video.load();
+    void video.play().catch(() => {
+      if (videoRef.current === video && video.error) setPlaybackFailed(true);
+    });
+  }
+
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-heading" className="py-24 md:py-32">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5 px-6 md:mb-10 md:px-16 lg:px-24">
@@ -279,7 +330,7 @@ export function WorkCarousel() {
         className="flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-6 pb-5 scroll-px-6 [scrollbar-width:none] md:gap-8 md:px-16 md:scroll-px-16 lg:px-24 lg:scroll-px-24 [&::-webkit-scrollbar]:hidden"
       >
         {featuredProjects.map((project) => (
-          <ProjectCard key={project.title} project={project} />
+          <ProjectCard key={project.title} project={project} onWatch={watchProject} />
         ))}
       </ul>
 
@@ -301,6 +352,57 @@ export function WorkCarousel() {
           ))}
         </ul>
       </div>
+
+      <dialog
+        ref={playerDialogRef}
+        aria-labelledby="project-video-title"
+        onClose={closePlayer}
+        data-lenis-prevent
+        className="project-video-dialog fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-auto rounded-2xl border border-white/20 bg-card-dark p-0 text-text backdrop:bg-black/80"
+      >
+        <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <h2 id="project-video-title" className="font-heading text-lg uppercase sm:text-2xl">
+            {activeProject?.title}
+          </h2>
+          <button
+            type="button"
+            aria-label="Close video"
+            data-native-cursor
+            className={`${carouselButtonClass} shrink-0`}
+            onClick={() => playerDialogRef.current?.close()}
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+        {activeProject && (
+          <video
+            ref={videoRef}
+            aria-label={activeProject.title}
+            src={activeProject.video}
+            poster={activeProject.image}
+            controls
+            autoPlay
+            playsInline
+            preload="none"
+            data-native-cursor
+            onError={() => setPlaybackFailed(true)}
+            className="block h-[min(68dvh,42rem)] w-full bg-black object-contain"
+          />
+        )}
+        {playbackFailed && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <p role="status" className="text-sm">This video couldn’t load.</p>
+            <button
+              type="button"
+              data-native-cursor
+              className={projectActionClass}
+              onClick={retryPlayback}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }
