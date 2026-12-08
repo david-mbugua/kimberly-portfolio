@@ -15,6 +15,8 @@ const localDevOrigins = Object.values(networkInterfaces())
 const nextConfig: NextConfig = {
   allowedDevOrigins: localDevOrigins,
   images: {
+    // Serve portfolio images directly so they do not depend on runtime image transformations.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
