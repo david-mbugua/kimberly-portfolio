@@ -55,11 +55,11 @@ export function Footer() {
         <div className="flex flex-col gap-8 border-t border-white/10 pt-10 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-4">
             <a
-              href="mailto:kimberlychege21@gmail.com"
+              href="mailto:nuriellecreatives@gmail.com"
               className="flex w-fit max-w-full items-center gap-3 text-base transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-green md:text-xl"
             >
               <Mail aria-hidden="true" className="size-5 shrink-0 text-accent" />
-              <span className="break-all">kimberlychege21@gmail.com</span>
+              <span className="break-all">nuriellecreatives@gmail.com</span>
             </a>
             <a
               href="tel:+254759124635"
